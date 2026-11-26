@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: briques
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/criar-banco-de-teste.sql:/docker-entrypoint-initdb.d/criar-banco-de-teste.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/briques
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      APP_USUARIO: ${APP_USUARIO:-dono}
+      APP_SENHA: ${APP_SENHA:?defina APP_SENHA no arquivo .env}
+      APP_JWT_SEGREDO: ${APP_JWT_SEGREDO:?defina APP_JWT_SEGREDO no arquivo .env}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

@@ -1,0 +1,63 @@
+@base = http://localhost:8080
+
+### Login (copie o token da resposta)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "usuario": "dono", "senha": "troque-esta-senha" }
+
+###
+@token = cole-o-token-aqui
+
+### Comprar um kit
+POST {{base}}/itens
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "nome": "Kit Ryzen 5 + B450", "categoria": "kit", "custo": 1000 }
+
+### Vender com rolo e fiado
+POST {{base}}/vendas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "itemId": 1,
+  "valor": 1500,
+  "taxas": 50,
+  "cliente": "João",
+  "rolos": [{ "nome": "GTX 1050 Ti", "categoria": "placa de vídeo", "valorAtribuido": 300 }],
+  "pagoAgora": 700
+}
+
+### Receber o fiado
+POST {{base}}/vendas/1/pagamentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "valor": 500 }
+
+### Desmontar um kit
+POST {{base}}/itens/3/desmontar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "pecas": [
+    { "nome": "i5 10400", "categoria": "processador", "valorEstimado": 600 },
+    { "nome": "H410", "categoria": "placa-mãe", "valorEstimado": 300 },
+    { "nome": "8GB DDR4", "categoria": "memória", "valorEstimado": 100 }
+  ]
+}
+
+### Estoque
+GET {{base}}/itens
+Authorization: Bearer {{token}}
+
+### Vendas com fiado em aberto
+GET {{base}}/vendas?fiado=true
+Authorization: Bearer {{token}}
+
+### Resumo do mês
+GET {{base}}/relatorios/mes?mes=2026-11
+Authorization: Bearer {{token}}
