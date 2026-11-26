@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: briques-api
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/briques}
+    username: ${DATABASE_USER:postgres}
+    password: ${DATABASE_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+app:
+  usuario: ${APP_USUARIO:dono}
+  senha: ${APP_SENHA:}
+  jwt-segredo: ${APP_JWT_SEGREDO:}
+  jwt-validade-horas: 8
+  dias-parado: 30
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /docs
